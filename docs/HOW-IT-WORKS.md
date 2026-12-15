@@ -1,0 +1,170 @@
+# How the fixes work
+
+## The problem
+
+The fan English patch replaced the PSP game's event scripts (`script/*.fsb` inside
+`PSP_GAME/USRDIR/F4_DATA.cpk`) with the translated **US Wii** scripts. The script engine is the
+same, but the PSP version changed some scenes, so the Wii scripts call things the PSP build does
+not have. That is what crashes the Final Battle and drops Sensei's motion load in the bar scene.
+The Wii text boxes also hold more than 2 lines, so on the PSP the 3rd and later lines of a page
+were never shown.
+
+The fix keeps the **Japanese PSP scripts** (all of their code) and puts the English lines into them.
+
+## Pipeline
+
+```
+input/en_patched.iso ──isoget──> work/enfiles/{EBOOT.BIN,F4_DATA.cpk} ──cpkx──> work/en_x/
+input/jp.iso         ──isoget──> work/jpfiles/F4_DATA.cpk            ──cpkx──> work/jp_x/
+input/wii/*.dat  (banner textures)
+
+pipeline.py   jp_x + en_x scripts -> merge -> fixes -> autopage -> reflow -> work/merged/script/
+  inifix.py     en_x ini + edits                                     -> work/merged/*.ini
+  pspbanner.py  Wii banners -> PSP GIM textures                      -> work/merged/gr/sys/banner/
+build.py      enfiles/F4_DATA.cpk + merged/ -> cpkbuild -> isopatch -> ebootpatch -> out/*.iso
+vcdiff.py     en_patched.iso -> out/*.iso  => out/Shiren3_EN_fix.xdelta
+```
+
+Everything is plain Python. `make.py` runs the steps in order.
+
+## Script files (`.fsb`)
+
+[tools/fsb.py](../tools/fsb.py) reads them.
+
+- Header: at `+4` the offset of the sub-header, at `+8` the offset of the pointer list.
+- Byte code starts at `0x20` and runs until the function name strings. Each token is an opcode
+  byte and a payload; `fsb.OPS` gives the payload kind per opcode (fixed size, a null-terminated
+  string, or the variable-reference form of `0x08`).
+- Opcodes that matter here: `0x34` = one line of message text (null-terminated),
+  `0x33` = a short op found between text lines, `0x2c` / `0x2d` = open / close a message window.
+- Sub-header: three words (two offsets and `0x20`), then `(name pointer, code offset)` pairs, one
+  per function, ending at a zero.
+- Pointer list: absolute file offsets that need relocation, stored as deltas in 7-bit big-endian
+  varints, ending with `0`.
+
+When text lengths change, [tools/merge.py](../tools/merge.py) `build_groups` re-serialises the
+code, maps every old token offset to its new one, moves the tail, and rewrites the header, the
+function table and the pointer list.
+
+### Text encoding
+
+English lines use single-byte Latin-1 with a few remaps, and Shift-JIS for the control glyphs:
+
+| Bytes | Meaning |
+|---|---|
+| `0xBC` / `0xB8` / `0xBB` | `'` / `!` / `?` |
+| `81 A5` (▼) at the end of a line | page break (wait for button, clear box) |
+| `81 88 81 A0` | end of the message box |
+| leading `\r` | the line continues the current page (2nd line of the box) |
+| `[wA]`, `[s0]`, `[ms:..]` | waits, speed and other inline commands |
+| `!cX` … `!r` | colour on / reset |
+
+[tools/fixes.py](../tools/fixes.py) has `E()` (English text to game bytes) and `J()` (Shift-JIS).
+
+## Step 1: merge English into the PSP scripts
+
+`merge.merge_u` turns both scripts into a list of units: each run of text lines becomes one `MSG`
+unit, every other token is its own unit keyed by its bytes. `difflib.SequenceMatcher` aligns the
+JP unit list with the EN unit list. Where they line up, the JP message is replaced by the EN
+message (all its lines). Where a block differs, messages are paired in order; leftovers are logged
+as `JPONLY` (a PSP line the Wii script has no English for) or `ENONLY`.
+
+There are three `JPONLY` lines (bs022, gr025, sd002). They are translated by hand in `RUN_FIXES`.
+
+## Step 2: hand fixes
+
+`fixes.py`:
+
+- `BYTE_FIXES`: byte replacements applied to every text line (broken `[s0]` / `[wA]` tags).
+- `RUN_FIXES`: `(file, old lines, new lines)`. The run of consecutive text lines `old` is found in
+  the merged script and replaced by `new` (the count may differ). The build stops if a run is not
+  found, so a fix can never silently miss.
+- `NO_AUTOPAGE`: scripts left alone by steps 3 and 4 (debug, world map and menu scripts).
+
+## Step 3: autopage
+
+[tools/pages.py](../tools/pages.py) splits each message into pages. The PSP box shows 2 lines,
+so any page with more than 2 non-empty lines gets a page break (`81 A5`) after every 2nd line.
+Pages with `[s0]` or `[ms:` are skipped (timed or special text).
+
+Afterwards, a line that starts a new page must not begin with `\r`: the engine would draw an empty
+first row and push the last line out of the box. The Japanese scripts never do this; about 2,300
+English lines did. Those `\r` are removed.
+
+## Step 4: reflow
+
+[tools/est.py](../tools/est.py) estimates a line's width in pixels from widths measured in the game
+(most letters 11, space 6, `i l I` 7, `!` 8, `?` 13, double-byte glyphs 22; tags removed).
+A page is re-wrapped when a line is wider than 426, or a 2nd line wider than 390 (the 2nd line
+must stay clear of the ▼ arrow). The words of the page are re-wrapped to 424 / 388 per line pair
+with page breaks between pairs. Every re-wrapped page is written to
+`work/reflow_log.txt`.
+
+## Step 5: ini files
+
+[tools/inifix.py](../tools/inifix.py) writes `text.ini` and `menuname.ini`:
+
+- typo fixes (`EDITS`),
+- the Rescue / online retranslation in [tools/online_tr.py](../tools/online_tr.py): `MENU` and
+  `TEXT` replace values by key, `PHRASES` maps each Japanese set phrase (`FixedMenu.N`) to English.
+  Set phrases that are item or monster names are filled from the other ini files by matching keys
+  between the JP and EN versions.
+
+Labels are kept short enough to fit the PSP menus (about 42 characters per line, `!n` = new line).
+
+## Step 6: floor banners
+
+`gr/sys/banner/banner_XX.gim` are 512x64 GIM textures in DXT3 (PPSSPP block layout: u32 colour
+indices, u16 c0, u16 c1 in BGR565, u64 alpha). The English patch left them in Japanese.
+
+[tools/pspbanner.py](../tools/pspbanner.py) takes the US Wii banners (`banner_XX.tex` in Wii
+`body.dat`, AT3P-compressed, CI8 512x256 with an RGB5A3 palette; readers in
+[tools/wiiat3p.py](../tools/wiiat3p.py) and [tools/bannertex.py](../tools/bannertex.py)). The
+index order is the same on both. It crops the name band, scales it by 3/4 into the PSP layout and
+encodes DXT3.
+
+Banners 100-105 are the six PSP-only dungeons, which have no Wii banner.
+[tools/mkbanner_wiifont.py](../tools/mkbanner_wiifont.py) cuts letters out of real Wii banners,
+sets the new names with the Wii spacing, and draws them with the Wii shadow on a blank swoosh made
+by [tools/bannerbg.py](../tools/bannerbg.py).
+
+`banner_floornum.gim`: the digits stay and the 階 cell becomes the Wii "F".
+
+## Step 7: EBOOT
+
+The English ISO's `EBOOT.BIN` is already a decrypted ELF. Addresses below are virtual addresses;
+file offset = address + `0xC0`. [tools/ebootpatch.py](../tools/ebootpatch.py) checks the old bytes
+before writing, so it fails loudly on a different EBOOT.
+
+- **Blank Scroll names**: the game converts the typed name (6 full-width characters) to Shift-JIS
+  and compares it case-insensitively with a 34-entry table at `0x38cf34` of
+  `(string pointer, scroll id)`. The kana strings are replaced with full-width English names cut
+  to 6 letters, written into the old kana strings and five unused script-engine debug messages.
+- **Spell count**: item lists printed `N` + hard-coded 枚. Two `li` instructions at `0x186418` and
+  `0x186430` are changed so a full-width space is printed instead.
+- **Leftover Japanese UI strings** in the Rescue screens are overwritten in place (same size or
+  smaller slots).
+
+## Step 8: rebuild the archive and the ISO
+
+[tools/cpkbuild.py](../tools/cpkbuild.py) rewrites `F4_DATA.cpk` in the original file order,
+replacing changed files (stored uncompressed), 2048-byte aligned, and updates `FileOffset`,
+`FileSize` and `ExtractSize` in the TOC and the TOC/ETOC offsets in the header.
+
+[tools/isopatch.py](../tools/isopatch.py) copies the English ISO up to the cpk, writes the new cpk,
+moves the files that came after it, and patches their directory records and the volume size.
+`build.py` then writes the patched EBOOT over the old one (same size).
+
+## Step 9: the patch file
+
+[tools/vcdiff.py](../tools/vcdiff.py) is a small VCDIFF (RFC 3284) encoder whose output xdelta3
+reads. It matches whole 2048-byte sectors, since files inside the ISO and the cpk are sector
+aligned. `python tools/vcdiff.py decode SRC PATCH OUT` applies a patch without xdelta3.
+
+## Other helpers
+
+- [tools/isolist.py](../tools/isolist.py): compare the file lists of two ISOs.
+- [tools/width.py](../tools/width.py): width of a line from the game's own font table
+  (`kanji.tbl`), useful for checking `est.py`.
+- [tools/pp.py](../tools/pp.py), [tools/go.py](../tools/go.py): PPSSPP debugger WebSocket client
+  (buttons, memory, screenshots). Example: `python tools/go.py cross*3 w1 shot.png`.

@@ -1,0 +1,20 @@
+# Game data never goes in this repo: ISOs, extracted files, dumped scripts, build output.
+input/
+work/
+out/
+*.iso
+*.cso
+*.cpk
+*.dat
+*.fsb
+*.gim
+*.tex
+*.BIN
+*.bin
+*.xdelta
+*.7z
+*.zip
+# generated notes that contain game text
+reflow_log.txt
+__pycache__/
+*.pyc

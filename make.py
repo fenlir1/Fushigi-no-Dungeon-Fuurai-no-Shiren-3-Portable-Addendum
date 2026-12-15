@@ -1,0 +1,113 @@
+"""Build the Shiren 3 Portable English fix from your own game files.
+
+    python make.py all        extract + text + build + patch
+    python make.py extract    check the input files and unpack what the build reads into work/
+    python make.py text       merge the English text into the PSP scripts, ini and banner edits (work/merged/)
+    python make.py build      write out/Shiren 3 Portable (English Fixed).iso and check its MD5
+    python make.py patch      write out/Shiren3_EN_fix.xdelta (English-patched ISO -> fixed ISO)
+
+Inputs (see README.md): input/en_patched.iso, input/jp.iso, input/wii/body.dat, input/wii/direntry.dat
+"""
+import hashlib, os, shutil, subprocess, sys
+ROOT = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.join(ROOT, 'tools')
+sys.path.insert(0, TOOLS)
+from paths import W, EN_ISO, JP_ISO, WII_DIR
+
+OUT = os.path.join(ROOT, 'out')
+OUT_ISO = os.path.join(OUT, 'Shiren 3 Portable (English Fixed).iso')
+OUT_PATCH = os.path.join(OUT, 'Shiren3_EN_fix.xdelta')
+
+# Known-good hashes. The build is deterministic: same inputs give the same ISO.
+MD5 = {
+    'en_iso':    '1c1c3e390d3c9f67223eaee7ec12b0f4',  # Mystery Dungeon Shiren The Wanderer 3 (English Patched).iso
+    'jp_cpk':    '198064c2da150d9bf12d615c53485a3c',  # PSP_GAME/USRDIR/F4_DATA.cpk of the JP ISO (ULJS00239)
+    'body':      '735a7513c410c2e733fd23a8ec3dd637',  # US Wii (RFSEEB) DATA/files/body.dat
+    'direntry':  '34a5988e49b6b81c41ac64d2d8f67a5a',  # US Wii (RFSEEB) DATA/files/direntry.dat
+    'out_iso':   '846f8c554e27d0ea7e0c7e865399e9c2',  # result
+}
+# Only these parts of the data archive are read by the build.
+CPK_FILTER = ['script/', '.ini', 'gr/sys/banner/', 'kanji.tbl']
+
+
+def md5(path):
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 24), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def check(path, key, required=True):
+    if not os.path.exists(path):
+        sys.exit('missing: %s (see README.md, "What you need")' % os.path.relpath(path, ROOT))
+    got = md5(path)
+    if got == MD5[key]:
+        print('  ok  ', os.path.relpath(path, ROOT))
+    else:
+        print('  MD5 MISMATCH', os.path.relpath(path, ROOT), got, 'expected', MD5[key])
+        if required:
+            sys.exit('wrong input file; the build would not match. Set SHIREN3_NOCHECK=1 to try anyway.')
+
+
+def run(*args):
+    print('>', ' '.join(args))
+    subprocess.check_call([sys.executable] + list(args), cwd=ROOT)
+
+
+def extract():
+    strict = not os.environ.get('SHIREN3_NOCHECK')
+    print('checking inputs')
+    check(EN_ISO, 'en_iso', strict)
+    check(os.path.join(WII_DIR, 'body.dat'), 'body', strict)
+    check(os.path.join(WII_DIR, 'direntry.dat'), 'direntry', strict)
+    if not os.path.exists(JP_ISO):
+        sys.exit('missing: input/jp.iso')
+    import cpkx
+    for d in ('enfiles', 'en_x', 'jpfiles', 'jp_x'):
+        shutil.rmtree(os.path.join(W, d), ignore_errors=True)
+    run('tools/isoget.py', EN_ISO, os.path.join(W, 'enfiles'),
+        'PSP_GAME/SYSDIR/EBOOT.BIN', 'PSP_GAME/USRDIR/F4_DATA.cpk')
+    run('tools/isoget.py', JP_ISO, os.path.join(W, 'jpfiles'), 'PSP_GAME/USRDIR/F4_DATA.cpk')
+    check(os.path.join(W, 'jpfiles', 'F4_DATA.cpk'), 'jp_cpk', strict)
+    print('unpacking English data archive')
+    cpkx.extract(os.path.join(W, 'enfiles', 'F4_DATA.cpk'), os.path.join(W, 'en_x'), CPK_FILTER)
+    print('unpacking Japanese data archive')
+    cpkx.extract(os.path.join(W, 'jpfiles', 'F4_DATA.cpk'), os.path.join(W, 'jp_x'), CPK_FILTER)
+    # the JP archive is only needed for its unpacked files
+    os.remove(os.path.join(W, 'jpfiles', 'F4_DATA.cpk'))
+
+
+def text():
+    for d in ('pspban', os.path.join('expsp', 'banner')):
+        shutil.rmtree(os.path.join(W, d), ignore_errors=True)
+    run('tools/pipeline.py')
+
+
+def build():
+    os.makedirs(OUT, exist_ok=True)
+    run('tools/build.py', OUT_ISO)
+    got = md5(OUT_ISO)
+    if got == MD5['out_iso']:
+        print('ISO matches the released build:', got)
+    else:
+        print('ISO MD5 is', got, '(released build is %s). Expected if you changed something.' % MD5['out_iso'])
+
+
+def patch():
+    run('tools/vcdiff.py', 'encode', os.environ.get('SHIREN3_EN_ISO') or EN_ISO, OUT_ISO, OUT_PATCH)
+    print('wrote', os.path.relpath(OUT_PATCH, ROOT))
+
+
+STEPS = {'extract': extract, 'text': text, 'build': build, 'patch': patch}
+
+if __name__ == '__main__':
+    os.makedirs(W, exist_ok=True)
+    arg = sys.argv[1] if len(sys.argv) > 1 else 'all'
+    if arg == 'all':
+        for s in ('extract', 'text', 'build', 'patch'):
+            STEPS[s]()
+    elif arg in STEPS:
+        STEPS[arg]()
+    else:
+        sys.exit(__doc__)
