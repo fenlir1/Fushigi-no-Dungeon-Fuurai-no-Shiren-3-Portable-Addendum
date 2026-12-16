@@ -1,4 +1,4 @@
-# Shiren the Wanderer 3 Portable: English patch fixes
+# Fushigi no Dungeon: Fuurai no Shiren 3 Portable Addendum
 
 Bug fixes for the existing fan English patch of **Fushigi no Dungeon: Fuurai no Shiren 3 Portable**
 (PSP, ULJS00239). The fan patch put the US Wii scripts into the PSP game, which breaks the Final
@@ -49,7 +49,7 @@ This runs four steps, which you can also run one at a time:
 | `python make.py patch` | Writes `out/Shiren3_EN_fix.xdelta` (English-patched ISO to fixed ISO). |
 
 The build is deterministic. With unchanged inputs and tools the ISO MD5 is
-`1b9efb36e4b87b4b1a02ead7d7cd8449`, and `make.py build` says so. After you change something,
+`1bc9ddb55c72ec1cb2e219f67dc27196`, and `make.py build` says so. After you change something,
 a different MD5 is expected.
 
 `work/reflow_log.txt` lists every text page that was re-wrapped (before and after). It contains

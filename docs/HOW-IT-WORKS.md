@@ -142,8 +142,10 @@ before writing, so it fails loudly on a different EBOOT.
   and compares it case-insensitively with a 34-entry table at `0x38cf34` of
   `(string pointer, scroll id)`. The kana strings are replaced with full-width English names cut
   to 6 letters, written into the old kana strings and five unused script-engine debug messages.
-- **Spell count**: item lists printed `N` + hard-coded 枚. Two `li` instructions at `0x186418` and
-  `0x186430` are changed so a full-width space is printed instead.
+- **Spell count**: item lists printed `N` + a hard-coded 枚. The count-formatting block at
+  `0x1863c0`-`0x186440` (32 instructions) is rewritten in MIPS so it prints `[N]` / `[NN]`, the
+  same style as staffs and jars (e.g. `Whiff Spell[2]`), then jumps back to `0x185f10`.
+  `0x1863c4` is also a branch target, so its instruction stays in place.
 - **Leftover Japanese UI strings** in the Rescue screens are overwritten in place (same size or
   smaller slots).
 
