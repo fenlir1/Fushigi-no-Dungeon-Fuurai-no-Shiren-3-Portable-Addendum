@@ -4,9 +4,9 @@
     python make.py extract    check the input files and unpack what the build reads into work/
     python make.py text       merge the English text into the PSP scripts, ini and banner edits (work/merged/)
     python make.py build      write out/Shiren 3 Portable (English Fixed).iso and check its MD5
-    python make.py patch      write the release patch out/Shiren3_Addendum.xdelta (Japanese ISO -> finished ISO)
-                              and check that it applies back to the exact finished ISO
-    python make.py patch-en   optional: out/Shiren3_EN_fix.xdelta (English-patched ISO -> finished ISO)
+    python make.py patch      write both release patches and check each one applies back to the exact finished ISO:
+                                out/Shiren3_Addendum.xdelta  (Japanese ISO -> finished ISO, the main patch)
+                                out/Shiren3_EN_fix.xdelta    (English-patched ISO -> finished ISO, alternative)
 
 Inputs (see README.md): input/en_patched.iso, input/jp.iso, input/wii/body.dat, input/wii/direntry.dat
 """
@@ -98,25 +98,25 @@ def build():
         print('ISO MD5 is', got, '(released build is %s). Expected if you changed something.' % MD5['out_iso'])
 
 
-def patch():
-    check(JP_ISO, 'jp_iso', not os.environ.get('SHIREN3_NOCHECK'))
-    run('tools/vcdiff.py', 'encode', JP_ISO, OUT_ISO, OUT_PATCH)
-    print('wrote', os.path.relpath(OUT_PATCH, ROOT), os.path.getsize(OUT_PATCH), 'bytes')
+def make_patch(src, out, label):
+    run('tools/vcdiff.py', 'encode', src, OUT_ISO, out)
+    print('wrote', os.path.relpath(out, ROOT), os.path.getsize(out), 'bytes')
     test = os.path.join(W, 'patch_test.iso')
-    run('tools/vcdiff.py', 'decode', JP_ISO, OUT_PATCH, test)
+    run('tools/vcdiff.py', 'decode', src, out, test)
     ok = md5(test) == md5(OUT_ISO)
     os.remove(test)
     if not ok:
-        sys.exit('patch round trip FAILED: applying it to the Japanese ISO does not give the built ISO')
-    print('patch round trip ok: Japanese ISO + patch = built ISO')
+        sys.exit('patch round trip FAILED: %s + patch does not give the built ISO' % label)
+    print('patch round trip ok: %s + patch = built ISO' % label)
 
 
-def patch_en():
-    run('tools/vcdiff.py', 'encode', os.environ.get('SHIREN3_EN_ISO') or EN_ISO, OUT_ISO, OUT_PATCH_EN)
-    print('wrote', os.path.relpath(OUT_PATCH_EN, ROOT))
+def patch():
+    check(JP_ISO, 'jp_iso', not os.environ.get('SHIREN3_NOCHECK'))
+    make_patch(JP_ISO, OUT_PATCH, 'Japanese ISO')
+    make_patch(os.environ.get('SHIREN3_EN_ISO') or EN_ISO, OUT_PATCH_EN, 'English-patched ISO')
 
 
-STEPS = {'extract': extract, 'text': text, 'build': build, 'patch': patch, 'patch-en': patch_en}
+STEPS = {'extract': extract, 'text': text, 'build': build, 'patch': patch}
 
 if __name__ == '__main__':
     os.makedirs(W, exist_ok=True)

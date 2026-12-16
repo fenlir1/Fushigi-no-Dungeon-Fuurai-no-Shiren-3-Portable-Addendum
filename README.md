@@ -23,7 +23,11 @@ You do not need the older English patch.
 
 Open [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or xdelta UI, pick the
 Japanese ISO as the original file and the `.xdelta` as the patch, and apply. That's it. The result
-has MD5 `1bc9ddb55c72ec1cb2e219f67dc27196`. Play the result in PPSSPP
+has MD5 `1bc9ddb55c72ec1cb2e219f67dc27196`.
+
+**Already have Aka Translations' English-patched ISO?** The release also has
+`Shiren3_EN_fix.xdelta`, which applies to `Mystery Dungeon Shiren The Wanderer 3 (English
+Patched).iso` (MD5 `1c1c3e390d3c9f67223eaee7ec12b0f4`) and gives the same result. Play the result in PPSSPP
 or on a PSP.
 
 Not changed: the staff credits stay in Japanese, and the seal markers on weapons and shields
@@ -72,7 +76,7 @@ This runs four steps, which you can also run one at a time:
 | `python make.py extract` | Checks the MD5s and unpacks the scripts, `.ini` files, banners and font table into `work/`. |
 | `python make.py text` | Merges the English text into the PSP scripts and applies the text, ini and banner fixes (`work/merged/`). |
 | `python make.py build` | Rebuilds `F4_DATA.cpk`, patches the EBOOT and writes `out/Shiren 3 Portable (English Fixed).iso`. |
-| `python make.py patch` | Writes the release patch `out/Shiren3_Addendum.xdelta` (Japanese ISO to finished ISO) and checks that applying it gives the built ISO exactly. `python make.py patch-en` optionally makes one from the English-patched ISO instead. |
+| `python make.py patch` | Writes both release patches, `out/Shiren3_Addendum.xdelta` (Japanese ISO to finished ISO, the main one) and `out/Shiren3_EN_fix.xdelta` (English-patched ISO to finished ISO), and checks that each applies back to the built ISO exactly. |
 
 The build is deterministic. With unchanged inputs and tools the ISO MD5 is
 `1bc9ddb55c72ec1cb2e219f67dc27196`, and `make.py build` says so. After you change something,
@@ -101,7 +105,7 @@ screenshots.
 
 ## Releasing
 
-Only the `.xdelta` is published, as a GitHub Release. Never commit or attach ISOs, extracted
+Only the two `.xdelta` files are published, as a GitHub Release. Never commit or attach ISOs, extracted
 files or dumped scripts; `.gitignore` keeps `input/`, `work/` and `out/` out of git.
 
 To test a patch from the command line:
