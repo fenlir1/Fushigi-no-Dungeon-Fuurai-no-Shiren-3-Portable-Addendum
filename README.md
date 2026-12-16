@@ -109,3 +109,4 @@ xdelta3 -d -s input/en_patched.iso out/Shiren3_EN_fix.xdelta "Shiren 3 Portable 
 
 - **Aka Translations**: the original English translation patch this project builds on.
 - Floor banner artwork from the US Wii release, *Shiren the Wanderer*.
+- Fixes and tooling developed with Claude (Anthropic).
