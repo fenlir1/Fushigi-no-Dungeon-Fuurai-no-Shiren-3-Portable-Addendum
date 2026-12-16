@@ -60,6 +60,22 @@ def from_wii(src):
         out.alpha_composite(band.resize((w,h),Image.LANCZOS),(13+(363-w)//2,1))
     return out
 
+def recentre(fn):
+    # The game cuts glyph n as u = 30*n .. 30*n+30 (EBOOT table 0x38c1f4), but the original strip
+    # sits each glyph 4-6 px right of its slot, so every digit lost 2-4 px of its right edge on screen.
+    # Centre each of the 11 glyphs (0-9, F) in its own 30 px slot.
+    a=fn.getchannel('A').load(); w,h=fn.size; runs=[];s=None
+    for x in range(w+1):
+        c=x<w and any(a[x,y] for y in range(h))
+        if c and s is None: s=x
+        if not c and s is not None: runs.append((s,x)); s=None
+    assert len(runs)==11,runs
+    out=Image.new('RGBA',fn.size,(0,0,0,0))
+    for i,(s,e) in enumerate(runs):
+        g=fn.crop((s,0,e,h)); assert g.width<=30,(i,g.width)
+        out.alpha_composite(g,(30*i+(30-g.width)//2,0))
+    return out
+
 def wii_banners():
     import wiiat3p as A, bannertex as B
     body=os.path.join(WII_DIR,'body.dat'); dire=os.path.join(WII_DIR,'direntry.dat')
@@ -85,7 +101,7 @@ def run():
     g=wf.resize((round(wf.width*0.75),round(wf.height*0.75)),Image.LANCZOS)
     top=13+round((bb[1]+160-170)*0.75)
     fn.alpha_composite(g,(319-g.width//2,top))
-    open(os.path.join(DST,'banner_floornum.gim'),'wb').write(enc(t,fn))
+    open(os.path.join(DST,'banner_floornum.gim'),'wb').write(enc(t,recentre(fn)))
     print('banners',len(srcs)+1)
 
 if __name__=='__main__': run()

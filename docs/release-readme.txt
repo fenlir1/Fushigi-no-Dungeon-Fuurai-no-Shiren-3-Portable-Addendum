@@ -4,7 +4,7 @@ Shiren the Wanderer 3 Portable (ULJS00239) - English patch bug fixes
 Apply Shiren3_EN_fix.xdelta to the existing English-patched ISO
 ("Mystery Dungeon Shiren The Wanderer 3 (English Patched).iso",
 MD5 1c1c3e390d3c9f67223eaee7ec12b0f4) with xdelta3, xdelta UI or Delta Patcher.
-Result: MD5 846f8c554e27d0ea7e0c7e865399e9c2 (975,644,672 bytes).
+Result: MD5 1b9efb36e4b87b4b1a02ead7d7cd8449 (975,644,672 bytes).
 
   xdelta3 -d -s "Mystery Dungeon Shiren The Wanderer 3 (English Patched).iso" Shiren3_EN_fix.xdelta "Shiren 3 Portable (English Fixed).iso"
 
@@ -26,7 +26,8 @@ What is fixed
 * Floor banners (the dungeon name shown when you reach a new floor) are in
   English, taken from the US Wii version, plus English banners for the six
   PSP-only dungeons (Kokoha Shiren and the rest). The floor counter shows
-  "F" instead of 階.
+  "F" instead of 階, and every digit sits fully inside its slot so none
+  is clipped.
 * Blank Scrolls accept English. The name box holds 6 letters, so type the
   first 6 letters of the scroll's Wii name, leaving out "Scroll" and any
   spaces: LIGHT, HASTE, SLEEP, ESCAPE, SANCTU (Sanctuary), MONSTE (Monster),

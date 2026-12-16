@@ -128,7 +128,9 @@ Banners 100-105 are the six PSP-only dungeons, which have no Wii banner.
 sets the new names with the Wii spacing, and draws them with the Wii shadow on a blank swoosh made
 by [tools/bannerbg.py](../tools/bannerbg.py).
 
-`banner_floornum.gim`: the digits stay and the 階 cell becomes the Wii "F".
+`banner_floornum.gim`: the 階 cell becomes the Wii "F", then all 11 glyphs (0-9, F) are centred in
+their 30 px slots. The game cuts glyph n at u = 30n..30n+30 (table at EBOOT `0x38c1f4`); the
+original strip sat each digit 4-6 px right of its slot, which clipped its right edge.
 
 ## Step 7: EBOOT
 

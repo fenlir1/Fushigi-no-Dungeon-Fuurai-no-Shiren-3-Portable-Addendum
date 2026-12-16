@@ -24,7 +24,7 @@ MD5 = {
     'jp_cpk':    '198064c2da150d9bf12d615c53485a3c',  # PSP_GAME/USRDIR/F4_DATA.cpk of the JP ISO (ULJS00239)
     'body':      '735a7513c410c2e733fd23a8ec3dd637',  # US Wii (RFSEEB) DATA/files/body.dat
     'direntry':  '34a5988e49b6b81c41ac64d2d8f67a5a',  # US Wii (RFSEEB) DATA/files/direntry.dat
-    'out_iso':   '846f8c554e27d0ea7e0c7e865399e9c2',  # result
+    'out_iso':   '1b9efb36e4b87b4b1a02ead7d7cd8449',  # result
 }
 # Only these parts of the data archive are read by the build.
 CPK_FILTER = ['script/', '.ini', 'gr/sys/banner/', 'kanji.tbl']

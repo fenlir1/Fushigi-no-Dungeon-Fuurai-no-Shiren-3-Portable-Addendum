@@ -49,7 +49,7 @@ This runs four steps, which you can also run one at a time:
 | `python make.py patch` | Writes `out/Shiren3_EN_fix.xdelta` (English-patched ISO to fixed ISO). |
 
 The build is deterministic. With unchanged inputs and tools the ISO MD5 is
-`846f8c554e27d0ea7e0c7e865399e9c2`, and `make.py build` says so. After you change something,
+`1b9efb36e4b87b4b1a02ead7d7cd8449`, and `make.py build` says so. After you change something,
 a different MD5 is expected.
 
 `work/reflow_log.txt` lists every text page that was re-wrapped (before and after). It contains
