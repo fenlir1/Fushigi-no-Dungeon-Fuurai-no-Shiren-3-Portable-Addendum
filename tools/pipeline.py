@@ -125,3 +125,4 @@ if __name__=='__main__':
         for fn,a,b in RLOG: f.write(fn+'\n  '+'\n  '.join(x.decode('cp1252','replace') for x in a)+'\n=>\n  '+'\n  '.join(x.decode('cp1252','replace') for x in b)+'\n\n')
     import inifix; inifix.run()
     import pspbanner; pspbanner.run()
+    import mkwarning; mkwarning.run()

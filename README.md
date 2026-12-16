@@ -19,7 +19,7 @@ You only need two things:
 
 Open [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or xdelta UI, pick the ISO as
 the original file and the `.xdelta` as the patch, and apply. That's it. The result has MD5
-`1bc9ddb55c72ec1cb2e219f67dc27196`. Play it in PPSSPP or on a PSP.
+`9162ac3a915142480ee7e9d9b945f31d`. Play it in PPSSPP or on a PSP.
 
 Not changed: the staff credits stay in Japanese, and the seal markers on weapons and shields
 stay as single kanji, as in the original English patch.
@@ -74,7 +74,7 @@ This runs four steps, which you can also run one at a time:
 | `python make.py patch` | Writes `out/Shiren3_EN_fix.xdelta` (English-patched ISO to finished ISO, about 800 KB with xdelta3) and checks that it applies back to the built ISO exactly. |
 
 The build is deterministic. With unchanged inputs and tools the ISO MD5 is
-`1bc9ddb55c72ec1cb2e219f67dc27196`, and `make.py build` says so. After you change something,
+`9162ac3a915142480ee7e9d9b945f31d`, and `make.py build` says so. After you change something,
 a different MD5 is expected.
 
 `work/reflow_log.txt` lists every text page that was re-wrapped (before and after). It contains

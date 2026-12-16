@@ -29,10 +29,10 @@ MD5 = {
     'jp_cpk':    '198064c2da150d9bf12d615c53485a3c',  # PSP_GAME/USRDIR/F4_DATA.cpk of the JP ISO (ULJS00239)
     'body':      '735a7513c410c2e733fd23a8ec3dd637',  # US Wii (RFSEEB) DATA/files/body.dat
     'direntry':  '34a5988e49b6b81c41ac64d2d8f67a5a',  # US Wii (RFSEEB) DATA/files/direntry.dat
-    'out_iso':   '1bc9ddb55c72ec1cb2e219f67dc27196',  # result
+    'out_iso':   '9162ac3a915142480ee7e9d9b945f31d',  # result
 }
 # Only these parts of the data archive are read by the build.
-CPK_FILTER = ['script/', '.ini', 'gr/sys/banner/', 'kanji.tbl']
+CPK_FILTER = ['script/', '.ini', 'gr/sys/banner/', 'gr/sys/warning.gim', 'gr/sys/top/top05.gim', 'kanji.tbl']
 
 
 def md5(path):
