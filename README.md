@@ -21,41 +21,16 @@ Open [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or xdelta U
 the original file and the `.xdelta` as the patch, and apply. That's it. The result has MD5
 `9162ac3a915142480ee7e9d9b945f31d`. Play it in PPSSPP or on a PSP.
 
-## What's fixed
+## Highlights
 
-**Story and scenes**
-- **The Final Battle works.** The English patch ran the Wii version's event scripts, which call
-  things the PSP game doesn't have. The English text now runs inside the PSP's own scripts.
-- **Sensei's head in the bar scene** is back (same cause).
+- The Final Battle works
+- No more lines hidden or cut off in the 2-line text boxes
+- Spells show their uses like staffs: `Whiff Spell[2]`
+- Blank Scrolls accept English names
+- English floor banners and a proper "F" floor counter
+- Retranslated Rescue / online menus
 
-**Text boxes**
-- **No more hidden lines.** PSP text boxes hold 2 lines, the Wii's hold more, so 3rd and later lines
-  never showed (the sick Blacksmith's "*Hack!* *wheeze!*", the Chapter 7 Elder and many more).
-  Page breaks are added so every line is shown.
-- **2,347 lines that hid the last line of their page** (an extra line break at the start of a
-  page pushed the last line out of the box) are fixed.
-- **No more text running past the box.** About 650 pages are re-wrapped to the PSP box width,
-  keeping clear of the arrow.
-- **Typos** (availible, occured, Millenium, cant') and leftover Japanese UI text fixed.
-
-**Items**
-- **Spells show their uses in brackets**, like staffs and jars: `Whiff Spell[2]`, instead of the
-  number plus the kanji counter 枚.
-- **Blank Scrolls accept English.** Type the first 6 letters of the scroll's name, without
-  "Scroll" or spaces: LIGHT, HASTE, SLEEP, ESCAPE, SANCTU (Sanctuary), MONSTE (Monster), RICEBA
-  (Riceball), JARGRO (Jar Growth), TRAPKI (Trap Killer), DRAGON (Dragon Orb). Case doesn't matter,
-  and the scroll type must already be identified, as in the original. Written scrolls show
-  "Blank:" instead of 白紙.
-
-**Menus and graphics**
-- **Rescue / online text retranslated**: menus, messages, rank titles, the 1,000 set phrases for
-  rescue messages and help page titles, kept short enough for the PSP menus.
-- **106 floor banners in English** (the dungeon name when you reach a new floor): 100 from the US
-  Wii version plus new ones for the six PSP-only dungeons (Kokoha Shiren and the rest).
-- **Floor counter shows "F"** instead of 階, and every digit sits fully in its slot, so none is
-  clipped.
-- **"Patch applied" marker**: on the Memory Stick warning at boot, the text next to the ◯ button is
-  yellow. That's how to tell at a glance the fixes are in.
+The full list is in [docs/CHANGES.md](docs/CHANGES.md).
 
 Not changed: the staff credits stay in Japanese, and the seal markers on weapons and shields
 stay as single kanji, as in the original English patch.
