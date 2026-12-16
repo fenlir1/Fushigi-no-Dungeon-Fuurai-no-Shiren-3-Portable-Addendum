@@ -105,6 +105,11 @@ To test a patch from the command line:
 xdelta3 -d -s input/en_patched.iso out/Shiren3_EN_fix.xdelta "Shiren 3 Portable (English Fixed).iso"
 ```
 
+## Contributing
+
+Before sending a change, run `python make.py all` and check the ISO still builds. If the change
+is meant to alter the game, note the new ISO MD5 in `make.py` and in this README.
+
 ## Credits
 
 - **Fenlir**: project lead, the Addendum fixes and testing.
