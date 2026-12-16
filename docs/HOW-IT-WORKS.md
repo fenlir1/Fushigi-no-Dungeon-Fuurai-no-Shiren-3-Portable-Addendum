@@ -2,14 +2,16 @@
 
 ## The problem
 
-The fan English patch replaced the PSP game's event scripts (`script/*.fsb` inside
-`PSP_GAME/USRDIR/F4_DATA.cpk`) with the translated **US Wii** scripts. The script engine is the
-same, but the PSP version changed some scenes, so the Wii scripts call things the PSP build does
-not have. That is what crashes the Final Battle and drops Sensei's motion load in the bar scene.
-The Wii text boxes also hold more than 2 lines, so on the PSP the 3rd and later lines of a page
-were never shown.
+The existing fan English patch (the ISO this project starts from) had already replaced the PSP
+game's event scripts (`script/*.fsb` inside `PSP_GAME/USRDIR/F4_DATA.cpk`) with English scripts
+built on the **US Wii** version. The script engine is the same, but the PSP version changed some
+scenes, so those scripts call things the PSP build does not have. That is what crashes the Final
+Battle and drops Sensei's motion load in the bar scene. The Wii text boxes also hold more than 2
+lines, so on the PSP the 3rd and later lines of a page were never shown.
 
-The fix keeps the **Japanese PSP scripts** (all of their code) and puts the English lines into them.
+The fix keeps the **Japanese PSP scripts** (all of their code) and moves the English lines **that
+are already in the fan patch** into them. This project adds no text from the Wii disc. The only
+thing taken from the US Wii disc is the floor banner artwork (step 6).
 
 ## Pipeline
 
@@ -67,7 +69,7 @@ English lines use single-byte Latin-1 with a few remaps, and Shift-JIS for the c
 unit, every other token is its own unit keyed by its bytes. `difflib.SequenceMatcher` aligns the
 JP unit list with the EN unit list. Where they line up, the JP message is replaced by the EN
 message (all its lines). Where a block differs, messages are paired in order; leftovers are logged
-as `JPONLY` (a PSP line the Wii script has no English for) or `ENONLY`.
+as `JPONLY` (a PSP-only line the fan patch has no English for) or `ENONLY`.
 
 There are three `JPONLY` lines (bs022, gr025, sd002). They are translated by hand in `RUN_FIXES`.
 

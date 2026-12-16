@@ -3,7 +3,8 @@
 Bug fixes for the fan English patch of **Fushigi no Dungeon: Fuurai no Shiren 3 Portable**
 (PSP, ULJS00239): the Final Battle works, no more cut-off lines in text boxes, English floor
 banners, Blank Scrolls that accept English, and more. [docs/CHANGES.md](docs/CHANGES.md) lists
-every fix.
+every fix. The English text is the fan patch's own; this project fixes how it runs and
+displays on the PSP.
 
 ## Just want to play?
 
@@ -39,7 +40,8 @@ to rebuild, you supply your own copies of the games.
 | `body.dat` from the US Wii disc (RFSEEB) | `input/wii/body.dat` | `735a7513c410c2e733fd23a8ec3dd637` |
 | `direntry.dat` from the US Wii disc (RFSEEB) | `input/wii/direntry.dat` | `34a5988e49b6b81c41ac64d2d8f67a5a` |
 
-The Wii files are only used to rebuild the English floor banners. To get them: in Dolphin, right-click
+The Wii files are only used to rebuild the English floor banner artwork; no Wii text goes into
+the patch. To get them: in Dolphin, right-click
 the game, choose **Properties > Filesystem**, open the Data partition, right-click `body.dat` and
 `direntry.dat` and pick **Extract File...**.
 
