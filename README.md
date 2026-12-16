@@ -6,6 +6,9 @@ banners, Blank Scrolls that accept English, and more. [docs/CHANGES.md](docs/CHA
 every fix. The English text is the fan patch's own; this project fixes how it runs and
 displays on the PSP.
 
+**Thanks to Aka Translations** for the original English patch. All of the translation is their
+work; this project builds on it.
+
 ## Just want to play?
 
 You only need two things:
@@ -101,3 +104,8 @@ To test a patch from the command line:
 ```
 xdelta3 -d -s "Mystery Dungeon Shiren The Wanderer 3 (English Patched).iso" Shiren3_EN_fix.xdelta "Shiren 3 Portable (English Fixed).iso"
 ```
+
+## Credits
+
+- **Aka Translations**: the original English translation patch this project builds on.
+- Floor banner artwork from the US Wii release, *Shiren the Wanderer*.
