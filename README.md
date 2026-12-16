@@ -1,34 +1,25 @@
 # Fushigi no Dungeon: Fuurai no Shiren 3 Portable Addendum
 
-An English version of **Fushigi no Dungeon: Fuurai no Shiren 3 Portable** (PSP, ULJS00239) that
-builds on Aka Translations' fan English patch and fixes its problems: the Final Battle works, no
-more cut-off lines in text boxes, English floor banners, Blank Scrolls that accept English, and
-more. [docs/CHANGES.md](docs/CHANGES.md) lists every fix.
+Bug fixes for Aka Translations' fan English patch of **Fushigi no Dungeon: Fuurai no Shiren 3
+Portable** (PSP, ULJS00239): the Final Battle works, no more cut-off lines in text boxes, English
+floor banners, Blank Scrolls that accept English, and more. [docs/CHANGES.md](docs/CHANGES.md)
+lists every fix.
 
 **Thanks to Aka Translations** for the original English patch. The story and game text are their
 translation; this project fixes how it runs and displays on the PSP, and only retranslates the
-Rescue/online menus and a few PSP-only lines. The patch below already includes their
-translation, so you apply it straight to the Japanese game.
+Rescue/online menus and a few PSP-only lines.
 
 ## Just want to play?
 
 You only need two things:
 
-1. The **Japanese** PSP ISO of Fuurai no Shiren 3 Portable (ULJS00239). The patch was made
-   against an ISO with MD5 `a5a278aaea201bd6d6c5245a2bb8f220`; a dump with a different MD5 may
-   not patch.
-2. `Shiren3_Addendum.xdelta` from the [Releases](../../releases) page.
+1. Aka Translations' English-patched PSP ISO, `Mystery Dungeon Shiren The Wanderer 3 (English
+   Patched).iso` (MD5 `1c1c3e390d3c9f67223eaee7ec12b0f4`).
+2. `Shiren3_EN_fix.xdelta` from the [Releases](../../releases) page.
 
-You do not need the older English patch.
-
-Open [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or xdelta UI, pick the
-Japanese ISO as the original file and the `.xdelta` as the patch, and apply. That's it. The result
-has MD5 `1bc9ddb55c72ec1cb2e219f67dc27196`.
-
-**Already have Aka Translations' English-patched ISO?** The release also has
-`Shiren3_EN_fix.xdelta`, which applies to `Mystery Dungeon Shiren The Wanderer 3 (English
-Patched).iso` (MD5 `1c1c3e390d3c9f67223eaee7ec12b0f4`) and gives the same result. Play the result in PPSSPP
-or on a PSP.
+Open [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or xdelta UI, pick the ISO as
+the original file and the `.xdelta` as the patch, and apply. That's it. The result has MD5
+`1bc9ddb55c72ec1cb2e219f67dc27196`. Play it in PPSSPP or on a PSP.
 
 Not changed: the staff credits stay in Japanese, and the seal markers on weapons and shields
 stay as single kanji, as in the original English patch.
@@ -76,7 +67,7 @@ This runs four steps, which you can also run one at a time:
 | `python make.py extract` | Checks the MD5s and unpacks the scripts, `.ini` files, banners and font table into `work/`. |
 | `python make.py text` | Merges the English text into the PSP scripts and applies the text, ini and banner fixes (`work/merged/`). |
 | `python make.py build` | Rebuilds `F4_DATA.cpk`, patches the EBOOT and writes `out/Shiren 3 Portable (English Fixed).iso`. |
-| `python make.py patch` | Writes both release patches, `out/Shiren3_Addendum.xdelta` (Japanese ISO to finished ISO, the main one) and `out/Shiren3_EN_fix.xdelta` (English-patched ISO to finished ISO), and checks that each applies back to the built ISO exactly. |
+| `python make.py patch` | Writes `out/Shiren3_EN_fix.xdelta` (English-patched ISO to finished ISO) and checks that it applies back to the built ISO exactly. |
 
 The build is deterministic. With unchanged inputs and tools the ISO MD5 is
 `1bc9ddb55c72ec1cb2e219f67dc27196`, and `make.py build` says so. After you change something,
@@ -105,13 +96,13 @@ screenshots.
 
 ## Releasing
 
-Only the two `.xdelta` files are published, as a GitHub Release. Never commit or attach ISOs, extracted
+Only the `.xdelta` is published, as a GitHub Release. Never commit or attach ISOs, extracted
 files or dumped scripts; `.gitignore` keeps `input/`, `work/` and `out/` out of git.
 
 To test a patch from the command line:
 
 ```
-xdelta3 -d -s input/jp.iso out/Shiren3_Addendum.xdelta "Shiren 3 Portable (English Fixed).iso"
+xdelta3 -d -s input/en_patched.iso out/Shiren3_EN_fix.xdelta "Shiren 3 Portable (English Fixed).iso"
 ```
 
 ## Credits
