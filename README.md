@@ -1,18 +1,34 @@
 # Fushigi no Dungeon: Fuurai no Shiren 3 Portable Addendum
 
-Bug fixes for the existing fan English patch of **Fushigi no Dungeon: Fuurai no Shiren 3 Portable**
-(PSP, ULJS00239). The fan patch put the US Wii scripts into the PSP game, which breaks the Final
-Battle, cuts lines off the PSP's 2-line text boxes and leaves some text in Japanese. This project
-merges the English text into the PSP's own scripts and fixes the layout, banners and menus.
-[docs/CHANGES.md](docs/CHANGES.md) lists every fix.
+Bug fixes for the fan English patch of **Fushigi no Dungeon: Fuurai no Shiren 3 Portable**
+(PSP, ULJS00239): the Final Battle works, no more cut-off lines in text boxes, English floor
+banners, Blank Scrolls that accept English, and more. [docs/CHANGES.md](docs/CHANGES.md) lists
+every fix.
 
-**Players:** download `Shiren3_EN_fix.xdelta` from the
-[Releases](../../releases) page and follow the steps there. You do not need anything else in this repo.
+## Just want to play?
 
-This repo holds the tools and the edits that produce that patch, so anyone can rebuild it or keep
-working on it. It contains **no game data**: you supply your own copies of the games.
+You only need two things:
+
+1. The English-patched PSP ISO, `Mystery Dungeon Shiren The Wanderer 3 (English Patched).iso`
+   (MD5 `1c1c3e390d3c9f67223eaee7ec12b0f4`).
+2. `Shiren3_EN_fix.xdelta` from the [Releases](../../releases) page.
+
+Open [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or xdelta UI, pick the ISO as
+the original file and the `.xdelta` as the patch, and apply. That's it. Play the result in PPSSPP
+or on a PSP.
+
+Not changed: the staff credits stay in Japanese, and the seal markers on weapons and shields
+stay as single kanji, as in the original English patch.
+
+**You don't need anything else in this repo, and you don't need a Wii copy.** Everything below is
+only for people who want to rebuild the patch or keep working on it.
 
 ---
+
+# For developers: rebuilding or continuing the work
+
+This repo holds the tools and the edits that produce the patch. It contains **no game data**:
+to rebuild, you supply your own copies of the games.
 
 ## What you need
 
@@ -23,7 +39,7 @@ working on it. It contains **no game data**: you supply your own copies of the g
 | `body.dat` from the US Wii disc (RFSEEB) | `input/wii/body.dat` | `735a7513c410c2e733fd23a8ec3dd637` |
 | `direntry.dat` from the US Wii disc (RFSEEB) | `input/wii/direntry.dat` | `34a5988e49b6b81c41ac64d2d8f67a5a` |
 
-The Wii files are only used for the English floor banners. To get them: in Dolphin, right-click
+The Wii files are only used to rebuild the English floor banners. To get them: in Dolphin, right-click
 the game, choose **Properties > Filesystem**, open the Data partition, right-click `body.dat` and
 `direntry.dat` and pick **Extract File...**.
 
@@ -78,13 +94,8 @@ screenshots.
 Only the `.xdelta` is published, as a GitHub Release. Never commit or attach ISOs, extracted
 files or dumped scripts; `.gitignore` keeps `input/`, `work/` and `out/` out of git.
 
-Players apply it with xdelta3, xdelta UI or Delta Patcher:
+To test a patch from the command line:
 
 ```
 xdelta3 -d -s "Mystery Dungeon Shiren The Wanderer 3 (English Patched).iso" Shiren3_EN_fix.xdelta "Shiren 3 Portable (English Fixed).iso"
 ```
-
-## Not covered
-
-The staff credits stay in Japanese, and the seal markers on weapons and shields stay as single
-kanji, as in the original English patch.
