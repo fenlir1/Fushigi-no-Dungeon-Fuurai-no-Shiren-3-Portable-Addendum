@@ -24,7 +24,7 @@ pipeline.py   jp_x + en_x scripts -> merge -> fixes -> autopage -> reflow -> wor
   inifix.py     en_x ini + edits                                     -> work/merged/*.ini
   pspbanner.py  Wii banners -> PSP GIM textures                      -> work/merged/gr/sys/banner/
 build.py      enfiles/F4_DATA.cpk + merged/ -> cpkbuild -> isopatch -> ebootpatch -> out/*.iso
-vcdiff.py     en_patched.iso -> out/*.iso  => out/Shiren3_EN_fix.xdelta
+xdelta3       en_patched.iso -> out/*.iso  => out/Shiren3_EN_fix.xdelta
 ```
 
 Everything is plain Python. `make.py` runs the steps in order.
@@ -163,8 +163,13 @@ moves the files that came after it, and patches their directory records and the 
 
 ## Step 9: the patch file
 
-[tools/vcdiff.py](../tools/vcdiff.py) is a small VCDIFF (RFC 3284) encoder whose output xdelta3
-reads. It matches whole 2048-byte sectors, since files inside the ISO and the cpk are sector
+The release patch is made with xdelta3 3.3.0: `xdelta3 -e -9 -S lzma -B 1073741824 -W 8388608`.
+The large source window (`-B`) lets it find data that moved inside the ISO, LZMA makes it small
+(about 800 KB), and each window carries an Adler-32 checksum, so applying it to the wrong ISO
+fails instead of producing a broken game.
+
+Fallback: [tools/vcdiff.py](../tools/vcdiff.py) is a small VCDIFF (RFC 3284) encoder whose output
+xdelta3 reads. It matches whole 2048-byte sectors, since files inside the ISO and the cpk are sector
 aligned. `python tools/vcdiff.py decode SRC PATCH OUT` applies a patch without xdelta3.
 
 ## Other helpers

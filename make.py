@@ -99,11 +99,29 @@ def build():
         print('ISO MD5 is', got, '(released build is %s). Expected if you changed something.' % MD5['out_iso'])
 
 
+# xdelta3 3.3.0 (https://github.com/jmacd/xdelta/releases) makes the release patch: small (LZMA)
+# and with a checksum, so a wrong source ISO is rejected. Point SHIREN3_XDELTA3 at xdelta3.exe or put
+# it on PATH. Without it, tools/vcdiff.py makes a larger, sector-matched patch that xdelta3 also reads.
+XDELTA_ENC = ['-e', '-f', '-9', '-S', 'lzma', '-B', '1073741824', '-W', '8388608']
+
+
+def find_xdelta3():
+    x = os.environ.get('SHIREN3_XDELTA3') or shutil.which('xdelta3')
+    return x if x and os.path.exists(x) else None
+
+
 def make_patch(src, out, label):
-    run('tools/vcdiff.py', 'encode', src, OUT_ISO, out)
-    print('wrote', os.path.relpath(out, ROOT), os.path.getsize(out), 'bytes')
+    x = find_xdelta3()
     test = os.path.join(W, 'patch_test.iso')
-    run('tools/vcdiff.py', 'decode', src, out, test)
+    if x:
+        print('> xdelta3 encode')
+        subprocess.check_call([x] + XDELTA_ENC + ['-s', src, OUT_ISO, out])
+        subprocess.check_call([x, '-d', '-f', '-s', src, out, test])
+    else:
+        print('xdelta3 not found (set SHIREN3_XDELTA3); using tools/vcdiff.py, the patch will be larger')
+        run('tools/vcdiff.py', 'encode', src, OUT_ISO, out)
+        run('tools/vcdiff.py', 'decode', src, out, test)
+    print('wrote', os.path.relpath(out, ROOT), os.path.getsize(out), 'bytes')
     ok = md5(test) == md5(OUT_ISO)
     os.remove(test)
     if not ok:
