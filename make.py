@@ -4,7 +4,9 @@
     python make.py extract    check the input files and unpack what the build reads into work/
     python make.py text       merge the English text into the PSP scripts, ini and banner edits (work/merged/)
     python make.py build      write out/Shiren 3 Portable (English Fixed).iso and check its MD5
-    python make.py patch      write out/Shiren3_EN_fix.xdelta (English-patched ISO -> fixed ISO)
+    python make.py patch      write the release patch out/Shiren3_Addendum.xdelta (Japanese ISO -> finished ISO)
+                              and check that it applies back to the exact finished ISO
+    python make.py patch-en   optional: out/Shiren3_EN_fix.xdelta (English-patched ISO -> finished ISO)
 
 Inputs (see README.md): input/en_patched.iso, input/jp.iso, input/wii/body.dat, input/wii/direntry.dat
 """
@@ -16,11 +18,13 @@ from paths import W, EN_ISO, JP_ISO, WII_DIR
 
 OUT = os.path.join(ROOT, 'out')
 OUT_ISO = os.path.join(OUT, 'Shiren 3 Portable (English Fixed).iso')
-OUT_PATCH = os.path.join(OUT, 'Shiren3_EN_fix.xdelta')
+OUT_PATCH = os.path.join(OUT, 'Shiren3_Addendum.xdelta')       # release: from the Japanese ISO
+OUT_PATCH_EN = os.path.join(OUT, 'Shiren3_EN_fix.xdelta')      # optional: from the English-patched ISO
 
 # Known-good hashes. The build is deterministic: same inputs give the same ISO.
 MD5 = {
     'en_iso':    '1c1c3e390d3c9f67223eaee7ec12b0f4',  # Mystery Dungeon Shiren The Wanderer 3 (English Patched).iso
+    'jp_iso':    'a5a278aaea201bd6d6c5245a2bb8f220',  # the Japanese ISO the release patch is made against
     'jp_cpk':    '198064c2da150d9bf12d615c53485a3c',  # PSP_GAME/USRDIR/F4_DATA.cpk of the JP ISO (ULJS00239)
     'body':      '735a7513c410c2e733fd23a8ec3dd637',  # US Wii (RFSEEB) DATA/files/body.dat
     'direntry':  '34a5988e49b6b81c41ac64d2d8f67a5a',  # US Wii (RFSEEB) DATA/files/direntry.dat
@@ -95,11 +99,24 @@ def build():
 
 
 def patch():
-    run('tools/vcdiff.py', 'encode', os.environ.get('SHIREN3_EN_ISO') or EN_ISO, OUT_ISO, OUT_PATCH)
-    print('wrote', os.path.relpath(OUT_PATCH, ROOT))
+    check(JP_ISO, 'jp_iso', not os.environ.get('SHIREN3_NOCHECK'))
+    run('tools/vcdiff.py', 'encode', JP_ISO, OUT_ISO, OUT_PATCH)
+    print('wrote', os.path.relpath(OUT_PATCH, ROOT), os.path.getsize(OUT_PATCH), 'bytes')
+    test = os.path.join(W, 'patch_test.iso')
+    run('tools/vcdiff.py', 'decode', JP_ISO, OUT_PATCH, test)
+    ok = md5(test) == md5(OUT_ISO)
+    os.remove(test)
+    if not ok:
+        sys.exit('patch round trip FAILED: applying it to the Japanese ISO does not give the built ISO')
+    print('patch round trip ok: Japanese ISO + patch = built ISO')
 
 
-STEPS = {'extract': extract, 'text': text, 'build': build, 'patch': patch}
+def patch_en():
+    run('tools/vcdiff.py', 'encode', os.environ.get('SHIREN3_EN_ISO') or EN_ISO, OUT_ISO, OUT_PATCH_EN)
+    print('wrote', os.path.relpath(OUT_PATCH_EN, ROOT))
+
+
+STEPS = {'extract': extract, 'text': text, 'build': build, 'patch': patch, 'patch-en': patch_en}
 
 if __name__ == '__main__':
     os.makedirs(W, exist_ok=True)
