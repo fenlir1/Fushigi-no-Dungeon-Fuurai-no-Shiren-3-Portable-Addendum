@@ -3,11 +3,12 @@
 Bug fixes for the fan English patch of **Fushigi no Dungeon: Fuurai no Shiren 3 Portable**
 (PSP, ULJS00239): the Final Battle works, no more cut-off lines in text boxes, English floor
 banners, Blank Scrolls that accept English, and more. [docs/CHANGES.md](docs/CHANGES.md) lists
-every fix. The English text is the fan patch's own; this project fixes how it runs and
-displays on the PSP.
+every fix. The English script text is the fan patch's own; this project fixes how it runs
+and displays on the PSP.
 
-**Thanks to Aka Translations** for the original English patch. All of the translation is their
-work; this project builds on it.
+**Thanks to Aka Translations** for the original English patch. The story and game text are their
+translation; this project builds on it, and only retranslates the Rescue/online menus and a few
+PSP-only lines.
 
 ## Just want to play?
 
