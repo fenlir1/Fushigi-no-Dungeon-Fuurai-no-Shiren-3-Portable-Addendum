@@ -9,6 +9,9 @@ lists every fix.
 translation; this project fixes how it runs and displays on the PSP, and only retranslates the
 Rescue/online menus and a few PSP-only lines.
 
+The Addendum was made by **Fenlir** together with **Claude** (Anthropic's AI), which did
+the reverse-engineering, the fixes and the build tools in this repo.
+
 ## Just want to play?
 
 You only need two things:
