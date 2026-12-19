@@ -300,7 +300,7 @@ MENU = {
 }
 
 TEXT = {
-'RescueRequest': 'You decided to ask for a rescue.~Send the request from the Rescue menu on the Top Menu.',
+'RescueRequest': 'You decided to ask for a rescue. Send~it from Wanderer Rescue on the Top Menu.',
 'RescueCountError': 'You can\'t ask for any more rescues.',
 'RescueLowFloor': 'You can\'t ask for a rescue on this floor.',
 'GetTuboErrorX': 'Took some items out of $i0.',

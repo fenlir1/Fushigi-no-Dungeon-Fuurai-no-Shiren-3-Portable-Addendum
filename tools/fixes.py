@@ -32,3 +32,50 @@ RUN_FIXES += [
    b'\r!cB\x97\xb3\x96\xac\x82\xc6\x93\xb9\x8b\xef\x90\xac\x92\xb7!r\x82\xcc\x8d\x80\x96\xda\x82\xf0\x93\xc7\x82\xe0\x82\xa4\x81B'],
   [E("For details, read !cBDragon Orbs and Item"), E("\rGrowth!r in the Tips of the menu window.")]),
 ]
+# Village girls' handball rhyme (sung, auto-advancing, no box): 8 lines with blank spacers did not fit
+# the 5-line area, so the last couplet was cut. Recast to 5 lines like the JP (one verse per line).
+RUN_FIXES += [
+ ('to001.fsb',
+  [E("[s0][c]The[w2] prin[w2]cess ex[w2]pects[w2] a visitor[w2] in her[w2]"),
+   E("\rdreams,[w2] and[w2] she[w2] waits[w2] for[w2] him[w2] to[w2] come!"), E("\r"),
+   E("\rIn[w2] 100[w2] years[w2] she'll[w2] become[w2] a[w2] crane,"),
+   E("\rin[w2] 300[w2] years[w2] she'll[w2] become[w2] a[w2] plum!"), E("\r"),
+   E("\rIn[w2] 500[w2] years[w2] she[w2] becomes[w2] the[w2] wind,"),
+   E("\rin[w2] 1,000[w2] years,[w2] what[w2] will[w2] she[w2] become?")],
+  [E("[s0][c]The[w2] prin[w2]cess[w2] dreams[w2] of[w2] a[w2] visitor,[w2]"),
+   E("\rand[w2] she[w2] waits[w2] for[w2] him[w2] to[w2] come!"),
+   E("\rIn[w2] 100[w2] years,[w2] a[w2] crane;[w2] in[w2] 300,[w2] a[w2] plum!"),
+   E("\rIn[w2] 500[w2] years[w2] she[w2] becomes[w2] the[w2] wind,"),
+   E("\rin[w2] 1,000[w2] years,[w2] what[w2] will[w2] she[w2] become?")]),
+]
+# Text in special windows (SetWindowProperty) that did not fit (measured in game, Dec 2026):
+# a window shows `lines` rows and cuts text at x+w; text starts at x+6.
+# Koppa's newspaper (to002): the Wii line breaks left 5-6 short lines for a 3-4 row window.
+RUN_FIXES += [
+ ('to002.fsb',
+  [E("After a while, we received a"), E("\rletter via the Wanderer"), E("\rInformation Service. It was"), E("\rfrom the daughter of the"), E("\rblacksmith of Otsutsuki.")],
+  [E("After a while, we received a letter via the"), E("\rWanderer Information Service. It was from"), E("\rthe daughter of the blacksmith of"), E("\rOtsutsuki.")]),
+ ('to002.fsb',
+  [E("After a while, we received a"), E("\rletter via the Wanderer"), E("\rInformation Service. It was"), E("\rfrom the daughter of the"), E("\rblacksmith of Otsutsuki"), E("\rVillage, Sato.")],
+  [E("After a while, we received a letter via the"), E("\rWanderer Information Service. It was from"), E("\rthe daughter of the blacksmith of"), E("\rOtsutsuki Village, Sato.")]),
+ ('to002.fsb',
+  [E("Hey! Asuka gets the good part"), E("\ragain!? No way! I demand a"), E("\rsequel! Koppa the Wanderer:"), E("\rKoppa vs. the Moon People!"), E("\rHow's that?[wA] Eh?[wA] Eh?")],
+  [E("Hey! Asuka gets the good part again!?"), E("\rNo way! I demand a sequel! Koppa the"), E("\rWanderer: Koppa vs. the Moon People!"), E("\rHow's that?[wA] Eh?[wA] Eh?")]),
+]
+# (file, old window args, start of the window's first text line, new args) args = type,x,y,w,lines
+WINDOW_FIXES = [
+ ('gr002.fsb',(5,15,135,458,1),b'\xbb\xbb\xbb: \xbdShiren',(5,15,135,458,2)),
+ ('gr002.fsb',(5,15,135,458,1),E('Then, the promise'),(5,15,135,458,2)),
+ ('gr017.fsb',(5,15,113,450,3),E('[ms:5][s0]Princess of Karakuri'),(5,15,113,450,4)),
+ ('to002.fsb',(5,22,101,435,3),E('After a while'),(5,22,101,435,4)),
+ ('to013.fsb',(1,63,126,353,2),E('[s0][w0]Shiren obtained the'),(1,59,126,361,2)),
+ ('to021.fsb',(1,63,126,353,2),E('[s0][w0]Shiren obtained the'),(1,59,126,361,2)),
+ ('gr016.fsb',(5,90,113,375,2),E('[s0]Mr. Ogre cannot count'),(5,45,113,424,2)),
+ ('gr025.fsb',(5,105,158,345,2),E('[s0]Princess of Karakuri'),(5,44,158,410,2)),
+ ('gr025.fsb',(5,127,158,345,1),E('[s0]Sleeping and dreaming'),(5,68,158,408,1)),
+ ('gr025.fsb',(5,127,181,345,1),E('[s0]Sleeping and dreaming'),(5,68,181,408,1)),
+ ('gr029.fsb',(5,15,198,450,2),E('[s0][c][n]In the end'),(5,13,198,456,2)),
+]
+# gr029 save prompt (boxed window, its own wrap): keep the narrower lines of the earlier build.
+RUN_FIXES += [('gr029.fsb',[E("\rYou'll lose all the current data if you choose"),E("\rnot to save here. Proceed?")],
+                [E("\rYou'll lose all the current data if you"),E("\rchoose not to save here. Proceed?")])]

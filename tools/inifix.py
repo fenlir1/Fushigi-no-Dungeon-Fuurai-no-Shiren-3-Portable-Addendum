@@ -7,7 +7,16 @@ EDITS={'text.ini':[('Text.Hakushi = 白紙:'.encode('cp932'),b'Text.Hakushi = Bl
     (b'=Millenium Dungeon',b'=Millennium Dungeon'),
     (b"Staves cant' be swung",b"Staves can't be swung"),
     (b'No more requests availible.',b'No more requests available.'),
-    (b'Disc error has occured',b'Disc error has occurred')],
+    (b'Disc error has occured',b'Disc error has occurred'),
+    (b'GameOption.SpecialWindow=Type 3',b'GameOption.SpecialWindow=Type 2'),
+    # lines that ran past the message box edge (real widths, Dec 2026)
+    (b"Food's great, but there's no atmosphere\x81I HAHA\x81I",b"Food's great, but no atmosphere\x81I HAHA\x81I"),
+    (b'Disc error has occurred and has disconnected Wi-Fi.',b'Disc error. Wi-Fi was disconnected.'),
+    (b'This will reveal the floor\'s map.~Select it from your inventory and read it.',b'This will reveal the floor\'s map.~Select it in your inventory and read it.'),
+    (b'Equip this from the item menu.~Weapons for attack, shields for defense.',b'Equip this from the item menu. Weapons~for attack, shields for defense.'),
+    (b'Certain weapons are for certain characters.~Equip them on a character who can use them.',b'Certain weapons suit certain characters.~Equip them on someone who can use them.'),
+    (b"All a man~needs is a sword\x81I ...Or two, if you'd prefer.",b"All I need~is a sword\x81I ...Or two, if you'd prefer."),
+    ],
   'menuname.ini':[(b'No data availible to download.',b'No data available to download.')]}
 def jp_values(fn):
     out={}
@@ -42,7 +51,7 @@ def run():
         if fn=='menuname.ini': continue
         d=open(os.path.join(W,'en_x',fn),'rb').read()
         for a,b in eds:
-            assert d.count(a)==1,(fn,a); d=d.replace(a,b)
+            assert d.count(a)>=1 and (d.count(a)==1 or a.startswith(b'Equip this from')),(fn,a); d=d.replace(a,b)
         d=set_keys(d,online_tr.TEXT)
         open(os.path.join(W,'merged',fn),'wb').write(d)
     # menuname.ini: online/rescue text and the set-phrase list

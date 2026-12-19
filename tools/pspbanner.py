@@ -23,12 +23,36 @@ def dec(d):
             for k in range(16): px[bx+k%4,by+k//4]=cols[(bits>>2*k)&3]+(((al>>4*k)&15)*17,)
     return im
 
+def encblock_strict(p):
+    # Used only for the floor-number F cell.
+    # Follow the original files' conventions exactly (the game misdraws blocks that differ):
+    # c0 > c1 always; pixels with alpha 0 use index 1, with c1 black when the block has any.
+    al=0
+    for k,(r,g,b,a) in enumerate(p): al|=round(a/17)<<4*k
+    vis=[q[:3] for q in p if round(q[3]/17)>0]
+    if not vis: return struct.pack('<IHHQ',0x55555555,1,0,al)
+    clear=len(vis)<16
+    ax=max(range(3),key=lambda j:max(c[j] for c in vis)-min(c[j] for c in vis))
+    hi=max(vis,key=lambda c:(c[ax],sum(c))); lo=min(vis,key=lambda c:(c[ax],sum(c)))
+    e0=to565(hi); e1=0 if clear else to565(lo)
+    if e0<e1: e0,e1=e1,e0
+    if e0==e1:
+        if e0==0: e0=1
+        else: e1=e0-1
+    a0,a1=c565(e0),c565(e1)
+    cols=[a0,a1,tuple((2*a+b)//3 for a,b in zip(a0,a1)),tuple((a+2*b)//3 for a,b in zip(a0,a1))]
+    bits=0
+    for k,q in enumerate(p):
+        if round(q[3]/17)==0: best=1
+        else: best=min(range(4),key=lambda i:sum((q[j]-cols[i][j])**2 for j in range(3)))
+        bits|=best<<2*k
+    return struct.pack('<IHHQ',bits,e0,e1,al)
+
 def encblock(p):
     al=0
     for k,(r,g,b,a) in enumerate(p): al|=round(a/17)<<4*k
     vis=[q[:3] for q in p if q[3]>=8] or [q[:3] for q in p]
     # endpoints: extremes along the axis of largest spread
-    mean=[sum(c[j] for c in vis)/len(vis) for j in range(3)]
     ax=max(range(3),key=lambda j:max(c[j] for c in vis)-min(c[j] for c in vis))
     lo=min(vis,key=lambda c:c[ax]); hi=max(vis,key=lambda c:c[ax])
     e0,e1=to565(hi),to565(lo)
@@ -41,12 +65,12 @@ def encblock(p):
         bits|=best<<2*k
     return struct.pack('<IHHQ',bits,e0,e1,al)
 
-def enc(template,im):
+def enc(template,im,blk=None):
     d=bytearray(template); hs,ref,fmt,order,w,h=struct.unpack('<6H',d[0x40:0x4c]); assert fmt==9 and im.size==(w,h)
     px=im.load(); i=0x40+hs
     for by in range(0,h,4):
         for bx in range(0,w,4):
-            d[i:i+16]=encblock([px[bx+k%4,by+k//4] for k in range(16)]); i+=16
+            d[i:i+16]=(blk or encblock)([px[bx+k%4,by+k//4] for k in range(16)]); i+=16
     return bytes(d)
 
 def from_wii(src):
@@ -101,7 +125,13 @@ def run():
     g=wf.resize((round(wf.width*0.75),round(wf.height*0.75)),Image.LANCZOS)
     top=13+round((bb[1]+160-170)*0.75)
     fn.alpha_composite(g,(319-g.width//2,top))
-    open(os.path.join(DST,'banner_floornum.gim'),'wb').write(enc(t,recentre(fn)))
+    # Only re-encode the 階 cell's blocks; every digit block stays byte-identical to the original
+    # (re-encoding the digits made the game draw them garbled on PSP/Vita and in PPSSPP).
+    out=bytearray(t); new=enc(t,fn,encblock_strict); hs=struct.unpack('<H',t[0x40:0x42])[0]
+    for by in range(16):
+        for bx in range(300//4,348//4):
+            i=0x40+hs+16*(by*128+bx); out[i:i+16]=new[i:i+16]
+    open(os.path.join(DST,'banner_floornum.gim'),'wb').write(bytes(out))
     print('banners',len(srcs)+1)
 
 if __name__=='__main__': run()

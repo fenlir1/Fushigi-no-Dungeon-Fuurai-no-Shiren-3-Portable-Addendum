@@ -24,7 +24,7 @@ pipeline.py   jp_x + en_x scripts -> merge -> fixes -> autopage -> reflow -> wor
   inifix.py     en_x ini + edits                                     -> work/merged/*.ini
   pspbanner.py  Wii banners -> PSP GIM textures                      -> work/merged/gr/sys/banner/
 build.py      enfiles/F4_DATA.cpk + merged/ -> cpkbuild -> isopatch -> ebootpatch -> out/*.iso
-xdelta3       en_patched.iso -> out/*.iso  => out/Shiren3_EN_fix.xdelta
+xdelta3       en_patched.iso -> out/*.iso  => out/Shiren3_EN_Addendum.xdelta
 ```
 
 Everything is plain Python. `make.py` runs the steps in order.
@@ -95,11 +95,14 @@ English lines did. Those `\r` are removed.
 
 ## Step 4: reflow
 
-[tools/est.py](../tools/est.py) estimates a line's width in pixels from widths measured in the game
-(most letters 11, space 6, `i l I` 7, `!` 8, `?` 13, double-byte glyphs 22; tags removed).
-A page is re-wrapped when a line is wider than 426, or a 2nd line wider than 390 (the 2nd line
-must stay clear of the ▼ arrow). The words of the page are re-wrapped to 424 / 388 per line pair
-with page breaks between pairs. Every re-wrapped page is written to
+[tools/gw.py](../tools/gw.py) gives a line's real on-screen width from letter widths measured in
+the game (most letters 11, space 6, `i l I` 7, `!` 9, `?` 13, `'` 11, `"` 17; double-byte glyphs from
+the font table; long runtime values such as item names are budgeted). A page is re-wrapped when a
+1st line is wider than `DLG_L1` or a 2nd line wider than `DLG_L2` (the 2nd line must stay clear
+of the ▼ arrow). `wrap_pages` in [tools/pipeline.py](../tools/pipeline.py) re-wraps the words of a
+run of pages to those widths, two lines per page, and starts a new page at the end of a sentence
+where it can. `WINDOW_FIXES` in [tools/fixes.py](../tools/fixes.py) resizes a few special text
+windows (songs, the newspaper, voice lines) to fit their text. Every re-wrapped page is written to
 `work/reflow_log.txt`.
 
 ## Step 5: ini files
@@ -144,12 +147,36 @@ before writing, so it fails loudly on a different EBOOT.
   and compares it case-insensitively with a 34-entry table at `0x38cf34` of
   `(string pointer, scroll id)`. The kana strings are replaced with full-width English names cut
   to 6 letters, written into the old kana strings and five unused script-engine debug messages.
-- **Spell count**: item lists printed `N` + a hard-coded 枚. The count-formatting block at
-  `0x1863c0`-`0x186440` (32 instructions) is rewritten in MIPS so it prints `[N]` / `[NN]`, the
-  same style as staffs and jars (e.g. `Whiff Spell[2]`), then jumps back to `0x185f10`.
-  `0x1863c4` is also a branch target, so its instruction stays in place.
+- **Spell count**: item lists printed `N` + a hard-coded 枚 after the name. The count block at
+  `0x1863c0` now loads the count and jumps to a cave at `0x2e6a50` (an unreferenced VFPU leaf
+  function). The cave finds the colour code `!c7` in the item's name buffer, shifts the name right
+  and writes `N ` / `NN ` in front of it, like the US Wii (`3 Whiff Spell`). It returns through
+  the original `j 0x185f10` at `0x18643c`, which must stay there because that word carries the
+  module's R_MIPS_26 relocation. `0x1863c4` is also a branch target and stays an entry point.
 - **Leftover Japanese UI strings** in the Rescue screens are overwritten in place (same size or
   smaller slots).
+
+Further EBOOT patches, applied in this order by `build.py` after `ebootpatch.py`:
+
+- **Fast Mode** ([tools/pspfastmode.py](../tools/pspfastmode.py)): the Dungeons option
+  "Pick-up Animation" is relabelled "Fast Mode" (`text.ini`) and its saved byte is read by three
+  hooks: message-log hold 8 -> 4 ticks, death fade 12 -> 6 ticks, and the level-up pose ends while
+  a direction is held. The hooks branch to caves in unreferenced functions.
+- **Data Install** ([tools/installfix.py](../tools/installfix.py)): the installed copy is the
+  untranslated Japanese data. The path the game loads it from is renamed so the open fails as if
+  nothing were installed, and everything is read from the English `F4_DATA.cpk`. Fourteen
+  Japanese system dialog texts (Memory Stick, sleep, install) are translated in place.
+- **Boss roar** ([tools/roarfix.py](../tools/roarfix.py)): the roar screen effect drew a quad
+  taller than the 272-line screen, which PPSSPP showed as a flash of the title screen. The height
+  is clamped to 272; a real PSP looks the same as before.
+
+Two image and data fixes run at the end of `pipeline.py`:
+
+- [tools/asukacard.py](../tools/asukacard.py) adds the US Wii English subtitle to the Asuka
+  spin-off title card (tiles `bg05r_NN` in `gr/gr/to001/to001.gmo`). It draws the text with Arial
+  Bold (`C:/Windows/Fonts/arialbd.ttf`), so this step needs Windows or that font at that path.
+- [tools/rescuehelp.py](../tools/rescuehelp.py) translates the Wanderer Rescue help pages in
+  `ms/ms_06.bin`, a SIR0 file ([tools/sir0ms.py](../tools/sir0ms.py) rebuilds its pointer list).
 
 ## Step 8: rebuild the archive and the ISO
 
@@ -163,9 +190,10 @@ moves the files that came after it, and patches their directory records and the 
 
 ## Step 9: the patch file
 
-The release patch is made with xdelta3 3.3.0: `xdelta3 -e -9 -S lzma -B 1073741824 -W 8388608`.
-The large source window (`-B`) lets it find data that moved inside the ISO, LZMA makes it small
-(about 800 KB), and each window carries an Adler-32 checksum, so applying it to the wrong ISO
+The release patch is made with xdelta3 3.3.0: `xdelta3 -e -9 -S none -B 1073741824`.
+The large source window (`-B`) lets it find data that moved inside the ISO, `-S none` (no
+secondary compression, about 1 MB) keeps it readable by every xdelta patcher such as Delta
+Patcher and xdelta UI, and each window carries an Adler-32 checksum, so applying it to the wrong ISO
 fails instead of producing a broken game.
 
 Fallback: [tools/vcdiff.py](../tools/vcdiff.py) is a small VCDIFF (RFC 3284) encoder whose output
@@ -176,6 +204,6 @@ aligned. `python tools/vcdiff.py decode SRC PATCH OUT` applies a patch without x
 
 - [tools/isolist.py](../tools/isolist.py): compare the file lists of two ISOs.
 - [tools/width.py](../tools/width.py): width of a line from the game's own font table
-  (`kanji.tbl`), useful for checking `est.py`.
+  (`kanji.tbl`).
 - [tools/pp.py](../tools/pp.py), [tools/go.py](../tools/go.py): PPSSPP debugger WebSocket client
   (buttons, memory, screenshots). Example: `python tools/go.py cross*3 w1 shot.png`.

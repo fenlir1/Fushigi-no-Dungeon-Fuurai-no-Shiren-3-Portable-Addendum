@@ -3,8 +3,8 @@
     python make.py all        extract + text + build + patch
     python make.py extract    check the input files and unpack what the build reads into work/
     python make.py text       merge the English text into the PSP scripts, ini and banner edits (work/merged/)
-    python make.py build      write out/Shiren 3 Portable (English Fixed).iso and check its MD5
-    python make.py patch      write the release patch out/Shiren3_EN_fix.xdelta (English-patched ISO -> finished ISO)
+    python make.py build      write out/Shiren 3 Portable (English Addendum).iso and check its MD5
+    python make.py patch      write the release patch out/Shiren3_EN_Addendum.xdelta (English-patched ISO -> finished ISO)
                               and check that it applies back to the exact finished ISO
     python make.py patch-jp   not released for now: out/Shiren3_Addendum.xdelta (Japanese ISO -> finished ISO,
                               includes the whole translation, ~197 MB)
@@ -18,8 +18,8 @@ sys.path.insert(0, TOOLS)
 from paths import W, EN_ISO, JP_ISO, WII_DIR
 
 OUT = os.path.join(ROOT, 'out')
-OUT_ISO = os.path.join(OUT, 'Shiren 3 Portable (English Fixed).iso')
-OUT_PATCH_EN = os.path.join(OUT, 'Shiren3_EN_fix.xdelta')      # release: from the English-patched ISO
+OUT_ISO = os.path.join(OUT, 'Shiren 3 Portable (English Addendum).iso')
+OUT_PATCH_EN = os.path.join(OUT, 'Shiren3_EN_Addendum.xdelta')  # release: from the English-patched ISO
 OUT_PATCH = os.path.join(OUT, 'Shiren3_Addendum.xdelta')       # not released for now: from the Japanese ISO
 
 # Known-good hashes. The build is deterministic: same inputs give the same ISO.
@@ -29,10 +29,11 @@ MD5 = {
     'jp_cpk':    '198064c2da150d9bf12d615c53485a3c',  # PSP_GAME/USRDIR/F4_DATA.cpk of the JP ISO (ULJS00239)
     'body':      '735a7513c410c2e733fd23a8ec3dd637',  # US Wii (RFSEEB) DATA/files/body.dat
     'direntry':  '34a5988e49b6b81c41ac64d2d8f67a5a',  # US Wii (RFSEEB) DATA/files/direntry.dat
-    'out_iso':   '9162ac3a915142480ee7e9d9b945f31d',  # result
+    'out_iso':   'd22dfb39d1a2de5a0b00db8b8b7a69fd',  # result
 }
 # Only these parts of the data archive are read by the build.
-CPK_FILTER = ['script/', '.ini', 'gr/sys/banner/', 'gr/sys/warning.gim', 'gr/sys/top/top05.gim', 'kanji.tbl']
+CPK_FILTER = ['script/', '.ini', 'gr/sys/banner/', 'gr/sys/warning.gim', 'gr/sys/top/top05.gim', 'kanji.tbl',
+              'gr/gr/to001/to001.gmo', 'ms/ms_06.bin']
 
 
 def md5(path):
@@ -99,10 +100,11 @@ def build():
         print('ISO MD5 is', got, '(released build is %s). Expected if you changed something.' % MD5['out_iso'])
 
 
-# xdelta3 3.3.0 (https://github.com/jmacd/xdelta/releases) makes the release patch: small (LZMA)
+# xdelta3 3.3.0 (https://github.com/jmacd/xdelta/releases) makes the release patch: no secondary
+# compression (-S none), so every xdelta patcher (Delta Patcher, xdelta UI) can apply it,
 # and with a checksum, so a wrong source ISO is rejected. Point SHIREN3_XDELTA3 at xdelta3.exe or put
 # it on PATH. Without it, tools/vcdiff.py makes a larger, sector-matched patch that xdelta3 also reads.
-XDELTA_ENC = ['-e', '-f', '-9', '-S', 'lzma', '-B', '1073741824', '-W', '8388608']
+XDELTA_ENC = ['-e', '-f', '-9', '-S', 'none', '-B', '1073741824']
 
 
 def find_xdelta3():
