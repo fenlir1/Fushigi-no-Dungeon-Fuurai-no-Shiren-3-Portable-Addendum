@@ -52,6 +52,27 @@ folder: the patched game no longer uses it.
 
 The full list is in [docs/CHANGES.md](docs/CHANGES.md).
 
+## The original patch's known issues
+
+Aka Translations' patch (v0.01, October 2012) listed these known issues and untranslated parts.
+Here is where each one stands in the Addendum:
+
+| Listed in the original patch | Status |
+|---|---|
+| Spell items show a kanji counter (枚) | **Fixed**: the count is shown like the US Wii, `3 Whiff Spell` |
+| Some words run outside the text box (the Wii's boxes were larger) | **Fixed**: page breaks added and about 4,000 pages re-wrapped to the PSP box, using letter widths measured in game |
+| Sensei's head disappears for a moment in the bar scene | **Fixed**: the scene runs the PSP's own script code again |
+| One unreadable line when the sick Blacksmith gives you a scroll ("*Hack!* *wheeze!*") | **Fixed** |
+| Several unreadable lines from the Elder in Chapter 7 | **Fixed** |
+| Blank Scrolls have to be written in Japanese | **Fixed**: Blank Scrolls accept English names |
+| The 106 floor/town banners are in Japanese | **Fixed**: English banners, built from the US Wii artwork and font |
+| Rescue and online text was only machine-translated | **Fixed**: retranslated (menus, messages, rank titles, the 1,000 set phrases, help pages) |
+| The warning screen at boot is in Japanese | Not translated. Its ◯ prompt is turned yellow as a sign that the Addendum is applied |
+| Some text still needs a proper translation | Story and game text are left as Aka Translations wrote them |
+
+Problems players reported later are fixed too: the Final Battle crash, the Data Install bringing
+back Japanese text and a broken font, and the boss-roar title flash in PPSSPP.
+
 Not changed: the staff credits stay in Japanese, and the seal markers on weapons and shields
 stay as single kanji, as in the original English patch.
 
